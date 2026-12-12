@@ -252,3 +252,26 @@ Remove everything, including the copied game and prefix:
 
 The default installation directory is `~/Games/Ka50`. Use `--dest PATH` if
 you installed elsewhere.
+
+## Credits
+
+- **Wine 9.21** — [Kron4ek/Wine-Builds](https://github.com/Kron4ek/Wine-Builds);
+- **DXVK** — [doitsujin/dxvk](https://github.com/doitsujin/dxvk);
+- **winetricks** — [Winetricks](https://github.com/Winetricks/winetricks);
+- **DCS: Black Shark** — Eagle Dynamics and 1C.
+
+The installer downloads Wine, DXVK and winetricks from their official
+releases. Microsoft redistributable components are installed into the local
+Wine prefix by winetricks.
+
+## License
+
+Copyright (C) 2026 Ikhlasulov.
+
+The scripts and documentation are free software under the **GNU General
+Public License, version 3 or later**. See [LICENSE](LICENSE) for the full
+text.
+
+## Author
+
+**Ikhlasulov** — [github.com/ikhlasulov](https://github.com/ikhlasulov)

@@ -249,3 +249,24 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
 Каталог по умолчанию — `~/Games/Ka50`. Если вы ставили в другое место,
 укажите `--dest PATH`.
 
+
+## Благодарности
+
+- **Wine 9.21** — [Kron4ek/Wine-Builds](https://github.com/Kron4ek/Wine-Builds);
+- **DXVK** — [doitsujin/dxvk](https://github.com/doitsujin/dxvk);
+- **winetricks** — [Winetricks](https://github.com/Winetricks/winetricks);
+- **DCS: Чёрная акула** — Eagle Dynamics и 1С.
+
+Установщик скачивает Wine, DXVK и winetricks из официальных релизов.
+Компоненты Microsoft ставятся в локальный префикс Wine через winetricks.
+
+## Лицензия
+
+Copyright (C) 2026 Ikhlasulov.
+
+Скрипты и документация распространяются по **GNU General Public License,
+версии 3 или более поздней**. Полный текст — в [LICENSE](LICENSE).
+
+## Автор
+
+**Ikhlasulov** — [github.com/ikhlasulov](https://github.com/ikhlasulov)
