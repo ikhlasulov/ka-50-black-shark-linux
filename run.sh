@@ -135,11 +135,15 @@ else
     DLL_OVERRIDES=""
 fi
 
-# d3dx9_38 and d3dxof come from Wine.  A "native" override makes the loader
-# look for a DirectX file that is not installed and abort with
-# "import_dll Library d3dx9_38.dll ... not found", so both are pinned to the
+# d3dx9_38 comes from Wine.  A "native" override makes the loader look for a
+# DirectX file that is not installed and abort with
+# "import_dll Library d3dx9_38.dll ... not found", so it is pinned to the
 # built-in implementation.
-DLL_OVERRIDES="${DLL_OVERRIDES:+$DLL_OVERRIDES;}d3dx9_38=b;d3dxof=b"
+#
+# d3dxof must be Microsoft's: Wine's built-in .x parser leaves effect
+# references unresolved and effects.dll crashes on the first effect after
+# unpausing.  The installer puts the native DLL in the prefix.
+DLL_OVERRIDES="${DLL_OVERRIDES:+$DLL_OVERRIDES;}d3dx9_38=b;d3dxof=n"
 export WINEDLLOVERRIDES="$DLL_OVERRIDES${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
 
 cd "$GAME"

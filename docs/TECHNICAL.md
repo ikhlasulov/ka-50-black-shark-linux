@@ -41,16 +41,43 @@ reference host (AlmaLinux 10, KDE Plasma on Wayland, AMD RADV):
 - A QuickStart mission started through `simulator.exe`
   (`--noreplay --trackfile`); the 3D scene with the helicopter, terrain and
   sky rendered, and the DXVK frame counter was visible.
+- The mission ran unpaused for several minutes without a crash once
+  Microsoft's `d3dxof` was installed (see the next section).
 - The Options screen opened without Lua errors and saved `options.lua` on
   exit once the input guard was applied.
 - The frame limit and the present interval took effect through DXVK.
 
-`simulator.exe` loads only when `d3dx9_38` and `d3dxof` resolve to the Wine
-built-ins. These are the only copies present in the prefix; a `native`
-override makes the loader look for a DirectX file that is not installed, and
-the process stops at `import_dll Library d3dx9_38.dll ... not found`.
-`run.sh` sets `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=b` and the installer
-stores the same overrides in the prefix.
+`d3dx9_38` resolves to the Wine built-in. A `native` override makes the
+loader look for a DirectX file that is not installed, and the process stops
+at `import_dll Library d3dx9_38.dll ... not found`. `d3dxof` is the opposite
+case: Wine's built-in parser breaks the effects, so the launcher and the
+installer request Microsoft's DLL. `run.sh` sets
+`WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=n` and the installer stores the same
+overrides in the prefix.
+
+## Effects crash when the mission is unpaused
+
+The mission loads and renders while paused. About half a second after
+unpausing, the picture stops and the process stays alive; `Esc` still
+returns to the menu. The game writes its own report to `Temp/`:
+
+```text
+C:\Games\Ka-50\bin\x86\stable\Effects.dll
+# C0000005 ACCESS_VIOLATION at 0EAA0BB1 01:0000FBB1
+# EAX = 00000000
+```
+
+The faulting instruction is `mov (%eax),%eax` with `EAX=0`: `Effects.dll`
+walks a list that is empty. The list comes from `Bazar/Effects/**/*.x`,
+which `Effects.dll` parses through `d3dxof`. Wine's built-in parser logs 27
+`d3dxof_parsing:parse_object_parts Reference to unknown object ...` errors on
+those files, so the effect records arrive with broken references.
+
+Microsoft's `d3dxof.dll` (from the DirectX user redistributable, installed by
+`winetricks d3dxof`) parses the same files without errors, and the mission
+runs unpaused without the crash. `install.sh` installs that DLL and
+registers it as native; `run.sh` keeps the override in
+`WINEDLLOVERRIDES`.
 
 ## Options screen and input enumeration
 
@@ -103,7 +130,7 @@ The imports were read from every `.exe` and `.dll` in `bin/x86/stable`:
 |---|---|---|
 | `d3d9.dll` | `DXRenderer.dll` | DXVK |
 | `d3dx9_38.dll` | `DXRenderer.dll`, `edMath.dll`, `edTerrain.dll`, `Effects.dll`, `MitkaGraphics.dll`, `RenderEffects.dll` | Wine built-in |
-| `d3dxof.dll` | `Effects.dll` | Wine built-in |
+| `d3dxof.dll` | `Effects.dll` | Microsoft, winetricks `d3dxof` |
 | `msvcr71.dll`, `msvcp71.dll` | most game modules | bundled in `bin/x86/stable` |
 | `msvcr80.dll`, `msvcp80.dll` | `map.dll`, `lockon_blocks.dll` | winetricks `vcrun2005` |
 | `dinput8.dll` | `NewInput.dll` | Wine built-in |

@@ -85,7 +85,7 @@ not from a generic Wine preset:
 | Wine 9.21 (Kron4ek wow64) | runs the 32-bit game without 32-bit host libraries |
 | DXVK 2.7.1 | `DXRenderer.dll` uses Direct3D 9 |
 | `d3dx9_38.dll` | imported by `DXRenderer.dll`, `edMath.dll`, `edTerrain.dll`, `Effects.dll`, `MitkaGraphics.dll`; provided by Wine's built-in implementation |
-| `d3dxof.dll` | imported by `Effects.dll`; provided by Wine's built-in implementation |
+| `d3dxof.dll` | imported by `Effects.dll`; provided by Microsoft through winetricks `d3dxof` (Wine's built-in parser breaks the `.x` effects) |
 | Visual C++ 2005 runtime | `map.dll` and `lockon_blocks.dll` import `msvcr80.dll` and `msvcp80.dll`, which are not bundled |
 | Windows 7 prefix | the tested installation comes from Windows 7; the game supports XP, Vista and 7 |
 | Russian locale, code page 1251 | the game data and configuration are Russian |
@@ -156,9 +156,10 @@ patch was not detected.
 4. Adds a nil check to `BlackShark/modules/me_options.lua` so the Options
    screen ignores keyboard keys Wine reports without a name; the original
    is kept as `me_options.lua.wine-orig`.
-5. Installs the Visual C++ 2005 runtime through a pinned winetricks release.
-6. Registers the VC++ 2005 runtime as native and `d3dx9_38`/`d3dxof` as
-   Wine built-ins, and installs DXVK for Direct3D 9.
+5. Installs the Visual C++ 2005 runtime and Microsoft's `d3dxof` through
+   a pinned winetricks release.
+6. Registers the VC++ 2005 runtime and `d3dxof` as native, `d3dx9_38` as a
+   Wine built-in, and installs DXVK for Direct3D 9.
 7. Sets the Russian locale and code page 1251.
 8. Creates the desktop entry and the `~/.local/bin/dcs-black-shark`
    command.
@@ -220,10 +221,14 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
 - **`msvcr80.dll` or `msvcp80.dll` is missing.** Rerun
   `~/Games/Ka50/lib/winetricks -q vcrun2005` with
   `WINEPREFIX=~/Games/Ka50/prefix`.
-- **`d3dx9_38.dll` or `d3dxof.dll` cannot be loaded.** These are Wine
-  built-ins. The launcher and the installer set
-  `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=b`; if you start `simulator.exe`
-  yourself, set the same variable.
+- **`d3dx9_38.dll` cannot be loaded.** It is a Wine built-in. The launcher
+  and the installer set `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=n`; if you start
+  `simulator.exe` yourself, set the same variable.
+- **The picture freezes a moment after unpausing the mission, `Esc` still
+  works and `Temp/DCS-*.crash` names `Effects.dll`.** Wine's built-in
+  `d3dxof` misparses the `.x` effect files. Rerun `./install.sh --game PATH`
+  or install the native DLL with
+  `WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q d3dxof`.
 - **The Options screen crashes with `me_options.lua: ... table index is
   nil`.** The input guard is missing. Rerun `./install.sh --game PATH`; it
   patches the installed copy and keeps the original as

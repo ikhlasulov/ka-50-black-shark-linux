@@ -233,6 +233,7 @@ if [[ "$DRY_RUN" == 1 ]]; then
     echo "    DXVK:         $DXVK_VERSION"
     echo "    prefix:       Windows 7"
     echo "    input guard:  me_options.lua (nil check for unnamed Wine keys)"
+    echo "    d3dxof:       native (Microsoft, effects parser)"
     echo "    shortcut:     $([[ "$NO_SHORTCUT" == 1 ]] && echo no || echo yes)"
     echo "    force copy:   $([[ "$FORCE" == 1 ]] && echo yes || echo no)"
     info "Validation passed (--dry-run). Nothing was changed."
@@ -330,7 +331,9 @@ fi
 # --- Native Windows components ---------------------------------------------
 # The game ships msvcr71/msvcp71 next to its executables, but map.dll and
 # lockon_blocks.dll import the Visual C++ 2005 runtime (msvcr80/msvcp80),
-# which is not bundled.  d3dx9_38 and d3dxof are taken from Wine itself.
+# which is not bundled.  d3dxof must be Microsoft's: Wine's built-in .x parser
+# leaves effect references unresolved, and effects.dll then crashes on the
+# first effect after unpausing (see docs/TECHNICAL.md).
 if [[ -f "$DEST/lib/winetricks" ]] && \
    printf '%s  %s\n' "$WINETRICKS_SHA256" "$DEST/lib/winetricks" | sha256sum -c - >/dev/null 2>&1; then
     info "winetricks already present and verified"
@@ -343,17 +346,19 @@ info "Installing the Visual C++ 2005 runtime (winetricks)"
 PATH="$DEST/lib/wine/bin:$PATH" "$DEST/lib/winetricks" -q vcrun2005 >/dev/null 2>&1 || \
     warn "vcrun2005 returned an error. Check: $DEST/lib/winetricks -q vcrun2005"
 
+info "Installing Microsoft's d3dxof (winetricks)"
+PATH="$DEST/lib/wine/bin:$PATH" "$DEST/lib/winetricks" -q d3dxof >/dev/null 2>&1 || \
+    warn "d3dxof returned an error. Effects may crash; check: $DEST/lib/winetricks -q d3dxof"
+
 info "Registering DLL overrides"
-for dll in msvcr80 msvcp80; do
+for dll in msvcr80 msvcp80 d3dxof; do
     "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v "$dll" /d native /f >/dev/null
 done
 
-# d3dx9_38 and d3dxof are provided by Wine.  A "native" override makes the
-# loader look for a DirectX file that is not installed and stops the game at
-# import time, so both are pinned to the built-in implementation.
-for dll in d3dx9_38 d3dxof; do
-    "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v "$dll" /d builtin /f >/dev/null
-done
+# d3dx9_38 is provided by Wine.  A "native" override makes the loader look for
+# a DirectX file that is not installed and stops the game at import time, so it
+# is pinned to the built-in implementation.
+"$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_38 /d builtin /f >/dev/null
 
 # The game is Russian and stores its configuration as code page 1251.
 "$WINE" reg add 'HKCU\Control Panel\International' /v sLanguage /d RUS /f >/dev/null

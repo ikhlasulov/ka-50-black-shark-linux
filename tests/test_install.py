@@ -154,11 +154,12 @@ class InstallValidationTest(unittest.TestCase):
         for marker in ("fix_graphics", "--fov", "viewAngle", "widescreen"):
             self.assertNotIn(marker, script)
 
-    def test_installer_pins_builtin_d3dx(self) -> None:
+    def test_installer_uses_native_d3dxof(self) -> None:
         script = INSTALL.read_text(encoding="utf-8")
-        self.assertIn("for dll in d3dx9_38 d3dxof", script)
-        self.assertIn("/d builtin", script)
-        self.assertNotIn("d3dx9_38 d3dxof >/dev/null", script)
+        self.assertIn("-q d3dxof", script)
+        self.assertIn("for dll in msvcr80 msvcp80 d3dxof", script)
+        self.assertIn("d3dx9_38 /d builtin", script)
+        self.assertNotIn("for dll in d3dx9_38 d3dxof", script)
 
 
 class LauncherTest(unittest.TestCase):
@@ -175,10 +176,10 @@ class LauncherTest(unittest.TestCase):
         for marker in ("fix_graphics", "--fov", "viewAngle"):
             self.assertNotIn(marker, result.stdout)
 
-    def test_launcher_uses_builtin_d3dx(self) -> None:
+    def test_launcher_uses_builtin_d3dx9_and_native_d3dxof(self) -> None:
         script = RUN.read_text(encoding="utf-8")
         self.assertIn("d3dx9_38=b", script)
-        self.assertIn("d3dxof=b", script)
+        self.assertIn("d3dxof=n", script)
         self.assertNotIn("--desktop=", script)
 
     def test_launcher_does_not_rewrite_configs(self) -> None:
