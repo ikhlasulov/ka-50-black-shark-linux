@@ -166,24 +166,24 @@ validate_game() {
 }
 
 install_deps() {
-    local packages=(curl tar cabextract)
+    local packages=(curl tar cabextract python3)
     if command -v dnf >/dev/null 2>&1; then
         sudo dnf install -y "${packages[@]}"
     elif command -v apt-get >/dev/null 2>&1; then
         sudo apt-get update -qq
         sudo apt-get install -y "${packages[@]}"
     elif command -v pacman >/dev/null 2>&1; then
-        sudo pacman -S --noconfirm curl tar cabextract
+        sudo pacman -S --noconfirm curl tar cabextract python
     elif command -v zypper >/dev/null 2>&1; then
-        sudo zypper install -y curl tar cabextract
+        sudo zypper install -y curl tar cabextract python3
     else
-        die "Unsupported package manager. Install curl, tar and cabextract manually."
+        die "Unsupported package manager. Install curl, tar, cabextract and python3 manually."
     fi
 }
 
 missing_deps() {
     local missing=()
-    for cmd in curl tar; do
+    for cmd in curl tar python3; do
         command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
     done
     command -v cabextract >/dev/null 2>&1 || missing+=("cabextract")
@@ -232,6 +232,7 @@ if [[ "$DRY_RUN" == 1 ]]; then
     echo "    Wine:         $WINE_VERSION (Kron4ek staging, wow64)"
     echo "    DXVK:         $DXVK_VERSION"
     echo "    prefix:       Windows 7"
+    echo "    input guard:  me_options.lua (nil check for unnamed Wine keys)"
     echo "    shortcut:     $([[ "$NO_SHORTCUT" == 1 ]] && echo no || echo yes)"
     echo "    force copy:   $([[ "$FORCE" == 1 ]] && echo yes || echo no)"
     info "Validation passed (--dry-run). Nothing was changed."
@@ -313,6 +314,17 @@ if [[ "$COPY_GAME" == 1 ]]; then
     fi
 else
     info "Game is already in the target directory"
+fi
+
+# --- Wine input workaround --------------------------------------------------
+# Wine's DirectInput enumerates a generic keyboard.  Some of the reported key
+# codes are not named in InputEvents.lua; the options screen indexes a table
+# with that nil name and Lua aborts with "table index is nil".  The patch adds
+# a nil check, keeps a backup and is idempotent.  Only the installed copy is
+# touched; --game is never modified.
+info "Guarding the options module against unnamed input keys"
+if ! python3 "$REPO_DIR/scripts/patch_input_options.py" "$GAME_DIR"; then
+    warn "Could not patch me_options.lua; the Options screen may fail on some keyboards."
 fi
 
 # --- Native Windows components ---------------------------------------------

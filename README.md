@@ -96,24 +96,25 @@ executables, so the Visual C++ 2003 runtime is not installed by default.
 ## Requirements
 
 - Linux x86_64 with a Vulkan-capable GPU driver (RADV, NVIDIA or Intel).
-- `curl`, `tar` and `cabextract`.
+- `curl`, `tar`, `cabextract` and `python3`.
 - About 8 GB of free space (game, Wine, prefix).
 - The `ru_RU.UTF-8` locale for Russian text. The launcher warns and falls
   back if it is missing.
 
 ```bash
 # Fedora / AlmaLinux
-sudo dnf install -y curl tar cabextract glibc-langpack-ru
+sudo dnf install -y curl tar cabextract python3 glibc-langpack-ru
 
 # Debian / Ubuntu
-sudo apt install -y curl tar cabextract locales
+sudo apt install -y curl tar cabextract python3 locales
 
 # Arch
-sudo pacman -S --needed curl tar cabextract
+sudo pacman -S --needed curl tar cabextract python
 ```
 
 Reference host: AlmaLinux 10, KDE Plasma on Wayland, AMD RADV GPU. The
-launcher, the mission start and 3D rendering were verified there.
+launcher, the main menu, the Options screen, the mission start and 3D
+rendering were verified there.
 
 ## Installation
 
@@ -152,11 +153,14 @@ patch was not detected.
    2.7.1, verifying their SHA-256 checksums.
 2. Creates a Windows 7 Wine prefix and installs DXVK into it.
 3. Copies the prepared game directory into the prefix.
-4. Installs the Visual C++ 2005 runtime through a pinned winetricks release.
-5. Registers the VC++ 2005 runtime as native and `d3dx9_38`/`d3dxof` as
+4. Adds a nil check to `BlackShark/modules/me_options.lua` so the Options
+   screen ignores keyboard keys Wine reports without a name; the original
+   is kept as `me_options.lua.wine-orig`.
+5. Installs the Visual C++ 2005 runtime through a pinned winetricks release.
+6. Registers the VC++ 2005 runtime as native and `d3dx9_38`/`d3dxof` as
    Wine built-ins, and installs DXVK for Direct3D 9.
-6. Sets the Russian locale and code page 1251.
-7. Creates the desktop entry and the `~/.local/bin/dcs-black-shark`
+7. Sets the Russian locale and code page 1251.
+8. Creates the desktop entry and the `~/.local/bin/dcs-black-shark`
    command.
 
 It does not edit `options.lua`, `graphics_bs.cfg`, `View.lua` or
@@ -220,6 +224,10 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
   built-ins. The launcher and the installer set
   `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=b`; if you start `simulator.exe`
   yourself, set the same variable.
+- **The Options screen crashes with `me_options.lua: ... table index is
+  nil`.** The input guard is missing. Rerun `./install.sh --game PATH`; it
+  patches the installed copy and keeps the original as
+  `me_options.lua.wine-orig`.
 - **Russian text is garbled.** Install the `ru_RU.UTF-8` locale or set
   `KA50_LOCALE`.
 - **The game starts but the screen is distorted.** Change the resolution in

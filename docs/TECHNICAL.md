@@ -41,6 +41,8 @@ reference host (AlmaLinux 10, KDE Plasma on Wayland, AMD RADV):
 - A QuickStart mission started through `simulator.exe`
   (`--noreplay --trackfile`); the 3D scene with the helicopter, terrain and
   sky rendered, and the DXVK frame counter was visible.
+- The Options screen opened without Lua errors and saved `options.lua` on
+  exit once the input guard was applied.
 - The frame limit and the present interval took effect through DXVK.
 
 `simulator.exe` loads only when `d3dx9_38` and `d3dxof` resolve to the Wine
@@ -49,6 +51,31 @@ override makes the loader look for a DirectX file that is not installed, and
 the process stops at `import_dll Library d3dx9_38.dll ... not found`.
 `run.sh` sets `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=b` and the installer
 stores the same overrides in the prefix.
+
+## Options screen and input enumeration
+
+`me_options.lua` builds the key list from `NewInput.getDevices()`. For every
+reported key it executes
+
+```lua
+supportedKeys[inputEventsStrings[DEJOYSTICKN(joystickNumber, key_val)]] = key_val;
+```
+
+If Wine reports a key code that `Scripts/Input/InputEvents.lua` does not
+name, the table is indexed with `nil` and the screen aborts with
+`me_options.lua:519: table index is nil`.
+
+A diagnostic run reported 217 keyboard keys; 81 of them had no name in the
+table (Japanese keys, `SysRQ`, `Power`, media and browser keys). The mouse
+(5 buttons, 3 axes) was fine. Windows keyboard drivers report a smaller,
+device-specific set, so the original code does not hit this case there.
+
+`scripts/patch_input_options.py` wraps both lookups (`supportedKeys` and
+`supportedAxes`) in a nil check, so unnamed keys are skipped. It edits
+`BlackShark/modules/me_options.lua` as bytes, keeps CRLF and cp1251 intact,
+saves the original as `me_options.lua.wine-orig` and is idempotent. The
+installer applies the patch to the installed copy only; the `--game`
+directory is never modified.
 
 ## Protection
 

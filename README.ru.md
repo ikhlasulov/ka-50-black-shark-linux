@@ -95,24 +95,25 @@ Ka-50/
 ## Требования
 
 - Linux x86_64 с видеодрайвером с поддержкой Vulkan (RADV, NVIDIA или Intel).
-- `curl`, `tar` и `cabextract`.
+- `curl`, `tar`, `cabextract` и `python3`.
 - Около 8 ГБ свободного места (игра, Wine, префикс).
 - Локаль `ru_RU.UTF-8` для русского текста. Если её нет, лаунчер
   предупредит и использует запасную локаль.
 
 ```bash
 # Fedora / AlmaLinux
-sudo dnf install -y curl tar cabextract glibc-langpack-ru
+sudo dnf install -y curl tar cabextract python3 glibc-langpack-ru
 
 # Debian / Ubuntu
-sudo apt install -y curl tar cabextract locales
+sudo apt install -y curl tar cabextract python3 locales
 
 # Arch
-sudo pacman -S --needed curl tar cabextract
+sudo pacman -S --needed curl tar cabextract python
 ```
 
 Опорная система: AlmaLinux 10, KDE Plasma на Wayland, видеокарта AMD
-(RADV). На ней проверены лаунчер, запуск миссии и 3D-рендеринг.
+(RADV). На ней проверены лаунчер, главное меню, экран настроек, запуск миссии
+и 3D-рендеринг.
 
 ## Установка
 
@@ -151,11 +152,14 @@ cd ka-50-black-shark-linux
    DXVK 2.7.1, проверяя SHA-256.
 2. Создаёт префикс Wine с версией Windows 7 и устанавливает в него DXVK.
 3. Копирует подготовленный каталог игры в префикс.
-4. Устанавливает runtime Visual C++ 2005 закреплённой версией winetricks.
-5. Регистрирует runtime VC++ 2005 как native, `d3dx9_38`/`d3dxof` — как
+4. Добавляет проверку на nil в `BlackShark/modules/me_options.lua`, чтобы
+   экран настроек пропускал клавиши, которые Wine отдаёт без имени;
+   оригинал сохраняется как `me_options.lua.wine-orig`.
+5. Устанавливает runtime Visual C++ 2005 закреплённой версией winetricks.
+6. Регистрирует runtime VC++ 2005 как native, `d3dx9_38`/`d3dxof` — как
    встроенные библиотеки Wine, и ставит DXVK для Direct3D 9.
-6. Задаёт русскую локаль и кодовую страницу 1251.
-7. Создаёт ярлык и команду `~/.local/bin/dcs-black-shark`.
+7. Задаёт русскую локаль и кодовую страницу 1251.
+8. Создаёт ярлык и команду `~/.local/bin/dcs-black-shark`.
 
 Он не изменяет `options.lua`, `graphics_bs.cfg`, `View.lua` и
 `SnapViewsDefault.lua`.
@@ -216,6 +220,10 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
   библиотеки Wine. Лаунчер и установщик задают
   `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=b`; если запускаете
   `simulator.exe` вручную, задайте ту же переменную.
+- **Экран настроек падает с `me_options.lua: ... table index is nil`.**
+  Не применена защита ввода. Повторите `./install.sh --game PATH`: он
+  патчит установленную копию и сохраняет оригинал как
+  `me_options.lua.wine-orig`.
 - **Русский текст отображается мусором.** Установите локаль `ru_RU.UTF-8`
   или задайте `KA50_LOCALE`.
 - **Игра запускается, но изображение искажено.** Смените разрешение в меню

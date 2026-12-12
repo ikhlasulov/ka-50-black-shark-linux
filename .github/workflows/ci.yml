@@ -14,7 +14,7 @@ jobs:
       - name: ShellCheck
         run: shellcheck install.sh run.sh uninstall.sh scripts/*.sh
       - name: Python syntax
-        run: python3 -m py_compile tests/*.py
+        run: python3 -m py_compile tests/*.py scripts/*.py
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
       - name: Help text
