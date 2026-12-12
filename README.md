@@ -28,9 +28,9 @@ Wine environment around it: a pinned Wine build, DXVK, the Windows runtime
 libraries the game actually imports, the Russian locale and a desktop entry.
 
 The game itself is not included. You need a directory that already contains
-DCS: Black Shark 1.0.2 (1C), the official **1.0.2** patch and, if your copy
-is the protected retail release, the activation files that match your
-installation. Preparing that directory is a one-time manual step.
+DCS: Black Shark 1.0.2 (1C), the official **1.0.2** patch and a working
+activation if your copy needs one. Preparing that directory is a one-time
+manual step.
 
 This project covers the standalone **DCS: Black Shark 1.0.2** only. The
 Ka-50 module for DCS World 1.2.3 has a different layout and is not covered
@@ -63,12 +63,6 @@ Ka-50/
 ├── readme1.0.2_ru.txt      # marker of the official 1.0.2 patch
 └── ...
 ```
-
-The retail release is protected by StarForce. The disc package includes a
-set of activation files that are copied into `bin/x86/stable`. The
-installer only checks that the game layout is present and reports whether
-`protect.dll` exists. It cannot activate the game and does not copy
-protection or No-CD files.
 
 The target configuration is the Russian 1C release with patch 1.0.2. This
 layout was started under the pinned Wine build: the launcher, the main menu,
@@ -258,10 +252,3 @@ Remove everything, including the copied game and prefix:
 
 The default installation directory is `~/Games/Ka50`. Use `--dest PATH` if
 you installed elsewhere.
-
-## Legal note
-
-DCS: Black Shark / Ka-50, its patches, activation files and No-CD fixes are
-not distributed in this repository. Rights belong to Eagle Dynamics, 1C and
-the respective authors. The project only provides scripts and documentation
-for running an existing installation on Linux.
