@@ -11,10 +11,10 @@ APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
 mkdir -p "$APPS_DIR" "$BIN_DIR"
 
-if [[ -f "$ICON_SRC" ]]; then
-    cp -f "$ICON_SRC" "$DEST/icon.png"
-fi
 ICON_PATH="$DEST/icon.png"
+if [[ -f "$ICON_SRC" && ! "$ICON_SRC" -ef "$ICON_PATH" ]]; then
+    cp -f "$ICON_SRC" "$ICON_PATH"
+fi
 [[ -f "$ICON_PATH" ]] || ICON_PATH="applications-games"
 
 cat > "$APPS_DIR/dcs-black-shark.desktop" <<EOF
