@@ -89,7 +89,8 @@ if [[ -z "$GAME_SRC" ]]; then
     read -r GAME_SRC
 fi
 [[ -n "$GAME_SRC" ]] || die "Empty game path"
-GAME_SRC="$(realpath -e "$GAME_SRC" 2>/dev/null)" || die "No such directory: $GAME_SRC"
+GAME_SRC_INPUT="$GAME_SRC"
+GAME_SRC="$(realpath -e "$GAME_SRC_INPUT" 2>/dev/null)" || die "No such directory: $GAME_SRC_INPUT"
 [[ -d "$GAME_SRC" ]] || die "Not a directory: $GAME_SRC"
 
 find_ci() {
