@@ -7,6 +7,7 @@ directory with the same required layout.
 from __future__ import annotations
 
 import hashlib
+import os
 import subprocess
 import tempfile
 import unittest
@@ -89,13 +90,16 @@ def digest_tree(path: Path) -> dict[str, str]:
 
 
 class InstallValidationTest(unittest.TestCase):
-    def run_install(self, *args: str) -> subprocess.CompletedProcess[str]:
+    def run_install(
+        self, *args: str, env: dict[str, str] | None = None
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["bash", str(INSTALL), *args],
             cwd=ROOT,
             text=True,
             capture_output=True,
             check=False,
+            env=env,
         )
 
     def test_help(self) -> None:
@@ -134,6 +138,30 @@ class InstallValidationTest(unittest.TestCase):
             result = self.run_install("--game", tmp, "--dry-run")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("not a prepared DCS: Black Shark", result.stderr)
+
+    def test_dry_run_with_install_deps_does_not_install_packages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            game = make_game(Path(tmp))
+            fakebin = Path(tmp) / "fakebin"
+            fakebin.mkdir()
+            marker = Path(tmp) / "dnf-called"
+            sudo = fakebin / "sudo"
+            sudo.write_text('#!/bin/sh\nexec "$@"\n', encoding="utf-8")
+            sudo.chmod(0o755)
+            dnf = fakebin / "dnf"
+            dnf.write_text(
+                f'#!/bin/sh\ntouch "{marker}"\n', encoding="utf-8"
+            )
+            dnf.chmod(0o755)
+            env = dict(os.environ)
+            env["PATH"] = f"{fakebin}:{env['PATH']}"
+            result = self.run_install(
+                "--game", str(game), "--dest", str(Path(tmp) / "dest"),
+                "--dry-run", "--install-deps", env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Validation passed", result.stdout)
+            self.assertFalse(marker.exists())
 
     def test_missing_game_path(self) -> None:
         result = self.run_install("--game", "/nonexistent/ka50", "--dry-run")

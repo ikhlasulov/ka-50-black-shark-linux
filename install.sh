@@ -192,7 +192,11 @@ missing_deps() {
 }
 
 if [[ "$INSTALL_DEPS" == 1 ]]; then
-    install_deps
+    if [[ "$DRY_RUN" == 1 ]]; then
+        warn "--dry-run: skipping --install-deps"
+    else
+        install_deps
+    fi
 fi
 
 MISSING="$(missing_deps)"
