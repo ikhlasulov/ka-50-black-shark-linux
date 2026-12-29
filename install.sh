@@ -349,11 +349,11 @@ fi
 
 info "Installing the Visual C++ 2005 runtime (winetricks)"
 PATH="$DEST/lib/wine/bin:$PATH" "$DEST/lib/winetricks" -q vcrun2005 >/dev/null 2>&1 || \
-    warn "vcrun2005 returned an error. Check: $DEST/lib/winetricks -q vcrun2005"
+    warn "vcrun2005 returned an error. Check: PATH=\"$DEST/lib/wine/bin:\$PATH\" WINEPREFIX=\"$WINEPREFIX\" \"$DEST/lib/winetricks\" -q vcrun2005"
 
 info "Installing Microsoft's d3dxof (winetricks)"
 PATH="$DEST/lib/wine/bin:$PATH" "$DEST/lib/winetricks" -q d3dxof >/dev/null 2>&1 || \
-    warn "d3dxof returned an error. Effects may crash; check: $DEST/lib/winetricks -q d3dxof"
+    warn "d3dxof returned an error. Effects may crash; check: PATH=\"$DEST/lib/wine/bin:\$PATH\" WINEPREFIX=\"$WINEPREFIX\" \"$DEST/lib/winetricks\" -q d3dxof"
 
 info "Registering DLL overrides"
 for dll in msvcr80 msvcp80 d3dxof; do

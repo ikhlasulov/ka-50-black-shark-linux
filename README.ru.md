@@ -211,7 +211,7 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
   StarForce. Скопируйте файлы активации с диска в каталог игры
   `bin/x86/stable` до запуска установщика. Проект их не предоставляет.
 - **Нет `msvcr80.dll` или `msvcp80.dll`.** Повторите
-  `WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q vcrun2005`.
+  `PATH=~/Games/Ka50/lib/wine/bin:$PATH WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q vcrun2005`.
 - **Не загружается `d3dx9_38.dll`.** Это встроенная библиотека Wine.
   Лаунчер и установщик задают `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=n`;
   если запускаете `simulator.exe` вручную, задайте ту же переменную.
@@ -219,7 +219,7 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
   а в `Temp/DCS-*.crash` указан `Effects.dll`.** Встроенный `d3dxof` Wine
   неверно разбирает `.x`-файлы эффектов. Повторите `./install.sh --game
   PATH` или поставьте нативную DLL:
-  `WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q d3dxof`.
+  `PATH=~/Games/Ka50/lib/wine/bin:$PATH WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q d3dxof`.
 - **Экран настроек падает с `me_options.lua: ... table index is nil`.**
   Не применена защита ввода. Повторите `./install.sh --game PATH`: он
   патчит установленную копию и сохраняет оригинал как

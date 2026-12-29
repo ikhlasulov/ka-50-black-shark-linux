@@ -213,8 +213,7 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
   into the game's `bin/x86/stable` directory before running the installer.
   This project does not provide them.
 - **`msvcr80.dll` or `msvcp80.dll` is missing.** Rerun
-  `~/Games/Ka50/lib/winetricks -q vcrun2005` with
-  `WINEPREFIX=~/Games/Ka50/prefix`.
+  `PATH=~/Games/Ka50/lib/wine/bin:$PATH WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q vcrun2005`.
 - **`d3dx9_38.dll` cannot be loaded.** It is a Wine built-in. The launcher
   and the installer set `WINEDLLOVERRIDES=d3dx9_38=b;d3dxof=n`; if you start
   `simulator.exe` yourself, set the same variable.
@@ -222,7 +221,7 @@ KA50_FPS=60 ~/Games/Ka50/run.sh
   works and `Temp/DCS-*.crash` names `Effects.dll`.** Wine's built-in
   `d3dxof` misparses the `.x` effect files. Rerun `./install.sh --game PATH`
   or install the native DLL with
-  `WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q d3dxof`.
+  `PATH=~/Games/Ka50/lib/wine/bin:$PATH WINEPREFIX=~/Games/Ka50/prefix ~/Games/Ka50/lib/winetricks -q d3dxof`.
 - **The Options screen crashes with `me_options.lua: ... table index is
   nil`.** The input guard is missing. Rerun `./install.sh --game PATH`; it
   patches the installed copy and keeps the original as
