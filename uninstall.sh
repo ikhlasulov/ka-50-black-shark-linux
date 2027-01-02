@@ -50,7 +50,7 @@ if [[ "$PURGE" == 1 ]]; then
     [[ -d "$DEST" ]] || { echo "Installation directory not found: $DEST"; exit 0; }
     if [[ "$YES" != 1 ]]; then
         printf 'Delete %s and all game files? [y/N] ' "$DEST"
-        read -r answer
+        read -r answer || answer=""
         [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
     fi
     rm -rf -- "$DEST"
